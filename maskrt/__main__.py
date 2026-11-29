@@ -31,8 +31,10 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.cmd == "build-data":
         docs = dataset.build()
-        print(f"{len(docs)} documents, {sum(len(x.spans) for x in docs)} labelled spans, "
-              f"version {dataset.dataset_version()}")
+        print(
+            f"{len(docs)} documents, {sum(len(x.spans) for x in docs)} labelled spans, "
+            f"version {dataset.dataset_version()}"
+        )
     elif args.cmd == "check-data":
         bad = dataset.check_manifest()
         if bad:
@@ -42,8 +44,12 @@ def main(argv: list[str] | None = None) -> None:
         pipeline.run_detection(tuple(args.detectors.split(",")))
         print(report.detection_tables(pipeline.RESULTS))
     elif args.cmd == "model":
-        pipeline.run_model(variants=tuple(args.variants.split(",")), limit=args.limit,
-                           max_new_tokens=args.max_new_tokens, threads=args.threads)
+        pipeline.run_model(
+            variants=tuple(args.variants.split(",")),
+            limit=args.limit,
+            max_new_tokens=args.max_new_tokens,
+            threads=args.threads,
+        )
     elif args.cmd == "analyse":
         pipeline.run_analysis()
         print(report.roundtrip_tables(pipeline.RESULTS))

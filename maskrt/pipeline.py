@@ -90,8 +90,17 @@ def run_detection(
         ner_info = {name: model_meta(name) for name in SPACY_MODELS.values()}
 
     per_detector = {}
-    per_doc = {d.id: {"id": d.id, "lang": d.lang, "kind": d.kind, "text": d.text,
-                      "spans": [asdict(s) for s in d.spans], "detectors": {}} for d in docs}
+    per_doc = {
+        d.id: {
+            "id": d.id,
+            "lang": d.lang,
+            "kind": d.kind,
+            "text": d.text,
+            "spans": [asdict(s) for s in d.spans],
+            "detectors": {},
+        }
+        for d in docs
+    }
     for name in detectors:
         scores, times, splits, merges, several = [], [], [], [], 0
         for doc in docs:
@@ -153,8 +162,7 @@ def run_model(
             for i, d in enumerate(docs, 1):
                 prompt = llm.PROMPTS[variant].format(text=d["detectors"][detector]["masked"])
                 r = server.chat(prompt, max_new_tokens)
-                r.update({"id": d["id"], "variant": variant,
-                          "hit_token_limit": r["finish_reason"] == "length"})
+                r.update({"id": d["id"], "variant": variant, "hit_token_limit": r["finish_reason"] == "length"})
                 answers.append(r)
                 print(f"{variant} {i}/{len(docs)} {d['id']}: {r['seconds']:.1f} s", flush=True)
     gen_s = sum(a["seconds"] for a in answers)
@@ -162,9 +170,14 @@ def run_model(
     payload = {
         "dataset_version": det["dataset_version"],
         "environment": environment(),
-        "model": {"name": llm.LLM_NAME, "file": llm.GGUF_FILE, "sha256": llm.GGUF_SHA256,
-                  "source": llm.GGUF_SOURCE, "license": llm.LLM_LICENSE,
-                  "runtime": f"llama.cpp llama-server {llm.LLAMA_CPP_VERSION}, CPU, one request at a time"},
+        "model": {
+            "name": llm.LLM_NAME,
+            "file": llm.GGUF_FILE,
+            "sha256": llm.GGUF_SHA256,
+            "source": llm.GGUF_SOURCE,
+            "license": llm.LLM_LICENSE,
+            "runtime": f"llama.cpp llama-server {llm.LLAMA_CPP_VERSION}, CPU, one request at a time",
+        },
         "decoding": {"temperature": 0, "top_k": 1, "seed": 0, "max_new_tokens": max_new_tokens},
         "input": f"texts masked by the '{detector}' detector",
         "prompts": {v: llm.PROMPTS[v] for v in variants},
@@ -214,15 +227,23 @@ def run_export(out: Path = RESULTS, detector: str = "combined") -> dict:
     docs = []
     for d in det["documents"]:
         m = d["detectors"][detector]
-        docs.append({
-            "id": d["id"], "lang": d["lang"], "kind": d["kind"], "text": d["text"],
-            "spans": [{k: s[k] for k in ("start", "end", "type")} for s in d["spans"]],
-            "masked": m["masked"], "mapping": m["mapping"],
-            "replacements": [{k: r[k] for k in ("start", "end", "masked_start", "masked_end", "placeholder", "source")}
-                             for r in m["replacements"]],
-            "leaked": m["leaked"],
-            "answers": by_id.get(d["id"], {}),
-        })
+        docs.append(
+            {
+                "id": d["id"],
+                "lang": d["lang"],
+                "kind": d["kind"],
+                "text": d["text"],
+                "spans": [{k: s[k] for k in ("start", "end", "type")} for s in d["spans"]],
+                "masked": m["masked"],
+                "mapping": m["mapping"],
+                "replacements": [
+                    {k: r[k] for k in ("start", "end", "masked_start", "masked_end", "placeholder", "source")}
+                    for r in m["replacements"]
+                ],
+                "leaked": m["leaked"],
+                "answers": by_id.get(d["id"], {}),
+            }
+        )
     payload = {"dataset_version": det["dataset_version"], "detector": detector, "documents": docs}
     _write(out / "viewer.json", payload)
     return payload

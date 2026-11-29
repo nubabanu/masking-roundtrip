@@ -23,10 +23,7 @@ LLM_NAME = "Qwen2.5-1.5B-Instruct, Q4_K_M GGUF"
 LLM_LICENSE = "Apache-2.0"
 LLAMA_CPP_VERSION = "12418 (conda-forge build cpu_mkl_h4af3a8a_0)"
 
-TASK = (
-    "Summarise the following message in two or three sentences. "
-    "Write the summary in the language of the message."
-)
+TASK = "Summarise the following message in two or three sentences. Write the summary in the language of the message."
 PLACEHOLDER_RULE = (
     "The message contains placeholders in square brackets, such as [PERSON_1] or [EMAIL_1]. "
     "They stand for personal data that was removed. Whenever you refer to such a value, copy its "
@@ -60,8 +57,22 @@ class LlamaServer:
         model = MODELS_DIR / GGUF_FILE
         if not model.exists():
             raise SystemExit(f"{model} is missing (see README, 'How to rerun')")
-        cmd = [server_executable(), "-m", str(model), "--port", str(port), "--host", "127.0.0.1",
-               "-c", str(ctx), "-np", "1", "--seed", "0", "--no-webui"]
+        cmd = [
+            server_executable(),
+            "-m",
+            str(model),
+            "--port",
+            str(port),
+            "--host",
+            "127.0.0.1",
+            "-c",
+            str(ctx),
+            "-np",
+            "1",
+            "--seed",
+            "0",
+            "--no-webui",
+        ]
         if threads:
             cmd += ["-t", str(threads)]
         self.cmd = cmd

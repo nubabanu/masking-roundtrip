@@ -78,7 +78,7 @@ class _Numbering:
         return ph
 
     def _link_person(self, value: str) -> str | None:
-        """"Koch" after "Martin Koch" is the same person, if exactly one earlier name fits.
+        """ "Koch" after "Martin Koch" is the same person, if exactly one earlier name fits.
 
         Two names fit when the tokens of one are a subset of the tokens of the other.
         With two candidates ("Anna" after "Anna Lehmann" and "Anna Petersen") nothing is linked.

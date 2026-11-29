@@ -11,8 +11,11 @@ def det(text: str, value: str, type_: str, source: str = "rules", nth: int = 0) 
 
 def test_same_value_gets_same_placeholder():
     text = "Jana Weber schrieb. Später schrieb Jana Weber erneut an jana@example.org."
-    dets = [det(text, "Jana Weber", "PERSON"), det(text, "Jana Weber", "PERSON", nth=1),
-            det(text, "jana@example.org", "EMAIL")]
+    dets = [
+        det(text, "Jana Weber", "PERSON"),
+        det(text, "Jana Weber", "PERSON", nth=1),
+        det(text, "jana@example.org", "EMAIL"),
+    ]
     r = mask(text, dets)
     assert r.masked == "[PERSON_1] schrieb. Später schrieb [PERSON_1] erneut an [EMAIL_1]."
     assert r.mapping == {"[PERSON_1]": "Jana Weber", "[EMAIL_1]": "jana@example.org"}
@@ -20,8 +23,12 @@ def test_same_value_gets_same_placeholder():
 
 def test_numbering_is_per_type_and_in_order_of_appearance():
     text = "Anna Berg, Tom Kahl, anna@example.org, Anna Berg"
-    dets = [det(text, "Anna Berg", "PERSON"), det(text, "Tom Kahl", "PERSON"),
-            det(text, "anna@example.org", "EMAIL"), det(text, "Anna Berg", "PERSON", nth=1)]
+    dets = [
+        det(text, "Anna Berg", "PERSON"),
+        det(text, "Tom Kahl", "PERSON"),
+        det(text, "anna@example.org", "EMAIL"),
+        det(text, "Anna Berg", "PERSON", nth=1),
+    ]
     assert mask(text, dets).masked == "[PERSON_1], [PERSON_2], [EMAIL_1], [PERSON_1]"
 
 
@@ -35,8 +42,11 @@ def test_surname_alone_links_to_the_full_name():
 
 def test_ambiguous_first_name_gets_its_own_placeholder():
     text = "Anna Lehmann und Anna Petersen. Anna aus dem Vertrieb."
-    dets = [det(text, "Anna Lehmann", "PERSON"), det(text, "Anna Petersen", "PERSON"),
-            det(text, "Anna", "PERSON", nth=2)]
+    dets = [
+        det(text, "Anna Lehmann", "PERSON"),
+        det(text, "Anna Petersen", "PERSON"),
+        det(text, "Anna", "PERSON", nth=2),
+    ]
     assert mask(text, dets).masked == "[PERSON_1] und [PERSON_2]. [PERSON_3] aus dem Vertrieb."
 
 
@@ -97,7 +107,10 @@ def test_robust_unmasking_leaves_invented_placeholders_and_plain_prose():
 def test_find_placeholders_marks_exact_and_altered():
     found = find_placeholders("[PERSON_1], [Person 1], [EMAIL_2]")
     assert [(f.placeholder, f.exact) for f in found] == [
-        ("[PERSON_1]", True), ("[PERSON_1]", False), ("[EMAIL_2]", True)]
+        ("[PERSON_1]", True),
+        ("[PERSON_1]", False),
+        ("[EMAIL_2]", True),
+    ]
 
 
 def test_round_trip_without_a_model_gives_back_the_original():

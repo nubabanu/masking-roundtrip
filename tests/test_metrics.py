@@ -78,13 +78,19 @@ def test_bootstrap_interval_contains_the_estimate_and_is_reproducible():
 
 def test_consistency_finds_split_and_merged_people():
     text = "Anna Lehmann und Anna Petersen. Anna aus dem Vertrieb. Joy Fisher und Mr Fisher."
-    doc = Document("d", "de", "test", text, [
-        Span(0, 12, "PERSON", "Anna Lehmann", "PERSON:lehmann"),
-        Span(17, 30, "PERSON", "Anna Petersen", "PERSON:petersen"),
-        Span(32, 36, "PERSON", "Anna", "PERSON:petersen"),
-        Span(55, 65, "PERSON", "Joy Fisher", "PERSON:joy"),
-        Span(73, 79, "PERSON", "Fisher", "PERSON:father"),
-    ])
+    doc = Document(
+        "d",
+        "de",
+        "test",
+        text,
+        [
+            Span(0, 12, "PERSON", "Anna Lehmann", "PERSON:lehmann"),
+            Span(17, 30, "PERSON", "Anna Petersen", "PERSON:petersen"),
+            Span(32, 36, "PERSON", "Anna", "PERSON:petersen"),
+            Span(55, 65, "PERSON", "Joy Fisher", "PERSON:joy"),
+            Span(73, 79, "PERSON", "Fisher", "PERSON:father"),
+        ],
+    )
     dets = [Detection(s.start, s.end, "PERSON", "ner") for s in doc.spans]
     c = consistency(doc, mask(text, dets).replacements)
     assert c["people_with_several_mentions"] == 1

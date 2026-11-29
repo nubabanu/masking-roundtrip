@@ -66,8 +66,7 @@ def test_annotated_source_parses_into_offsets():
     assert len(docs) == 1
     d = docs[0]
     assert d.text == "Hallo Martin Koch, Herr Koch."
-    assert [(d.text[s.start : s.end], s.entity) for s in d.spans] == [
-        ("Martin Koch", "PERSON:k"), ("Koch", "PERSON:k")]
+    assert [(d.text[s.start : s.end], s.entity) for s in d.spans] == [("Martin Koch", "PERSON:k"), ("Koch", "PERSON:k")]
 
 
 def test_test_set_matches_manifest_and_offsets():
