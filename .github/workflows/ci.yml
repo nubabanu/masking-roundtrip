@@ -39,7 +39,10 @@ jobs:
           cache: pip
       - run: pip install -r requirements-dev.txt
       - name: Unit tests
-        run: pytest -q
+        run: coverage run -m pytest -q
+      - name: Coverage table in the run summary
+        if: ${{ !cancelled() }}
+        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Test set matches its manifest
         run: python -m maskrt check-data
       - name: Smoke run without any model (rules only)
