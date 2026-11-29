@@ -15,3 +15,21 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.typos.default]
+# The German summary of the README.
+extend-ignore-re = ['(?s)## Kurzfassung\n.*?\n## ']
+
+[tool.typos.default.extend-words]
+# German words that the rules match and the test texts use.
+adresse = "adresse"
+dezember = "dezember"
+februar = "februar"
+feld = "feld"
+ist = "ist"
+januar = "januar"
+juli = "juli"
+juni = "juni"
+oder = "oder"
+oktober = "oktober"
+unter = "unter"
