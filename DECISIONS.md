@@ -14,7 +14,7 @@ One file, `.pre-commit-config.yaml`, lists every check with a pinned version. Th
 
 ### ruff check and ruff format
 
-One fast tool for lint, import order and formatting. CI used to run only `ruff check`; the hook also runs `ruff format`, which reformatted eight files once. Only the layout changed: the syntax tree of every file is the same as before. Rejected: flake8, isort and black, three tools for what ruff does alone.
+One fast tool for lint, import order and formatting. CI used to run only `ruff check`; the hook also runs `ruff format`, which reformatted eight files once. Only the layout changed: the syntax tree of every file is the same as before, except that one docstring in `maskrt/masking.py`, which opens with a quotation mark, now starts with a space. Rejected: flake8, isort and black, three tools for what ruff does alone.
 
 ### No type checker yet
 
@@ -22,7 +22,7 @@ On 29 Nov 2026 `mypy --strict` reported 67 errors in 12 of 16 files. 63 of them 
 
 ### typos
 
-Finds misspelled words in code, comments and the README. It knows a list of common misspellings and flags nothing else, so most names and units pass. It only reports: a German word or a name that looks like a misspelling would otherwise be "corrected" in place. `pyproject.toml` lets through the German summary of the README and the German words the rules match (month names, street words such as `feld`, `ADRESSE`). Rejected: codespell, which does the same with a longer list of exceptions to keep.
+Finds misspelled words in code, comments and the README. It knows a list of common misspellings and flags nothing else, so most names and units pass. It only reports, never fixes: its automatic fix once corrupted German words in this repository's code, and it would do the same to any name that looks like a misspelling. `pyproject.toml` lets through the German summary of the README and the German words the rules match (month names, street words such as `feld`, `ADRESSE`). Rejected: codespell, which does the same with a longer list of exceptions to keep.
 
 ### actionlint
 
@@ -34,7 +34,7 @@ Security checks for the workflows: actions not pinned to a commit, the checkout 
 
 ### gitleaks
 
-Stops a commit that contains a key, a token or a password. Before a commit it reads what is staged; in CI, where nothing is staged, the step "No secret in any commit" reads the whole history (hence `fetch-depth: 0`). GitHub's secret scanning is off for this repository, and it would report a secret only after the push. Rejected: the gitleaks GitHub Action, a second copy of the same tool with a version of its own to keep up to date.
+Stops a commit that contains a key, a token or a password. Before a commit it reads what is staged; in CI, where nothing is staged, the step "No secret in any commit" reads the whole history (hence `fetch-depth: 0`). GitHub's secret scanning and push protection are on as well, but they act only when a commit reaches GitHub; gitleaks stops it before it leaves the machine. Rejected: the gitleaks GitHub Action, a second copy of the same tool with a version of its own to keep up to date.
 
 ### Coverage in the run summary
 
@@ -50,7 +50,7 @@ A tag such as `v7` can be moved to other code; a commit SHA cannot. The version 
 
 ### Dependabot
 
-Once a week, one grouped pull request per ecosystem: GitHub Actions, the pre-commit hooks and pip (`requirements*.txt`) and npm (`web/`). A release is proposed only when it is seven days old, so a broken or hijacked release is usually withdrawn before it gets here. `requirements.txt` holds the versions the published run used (spaCy). A pull request that changes them is merged only together with a new run; otherwise it is closed. Rejected: Renovate, which needs an app, and updating by hand, which does not happen.
+Once a week, one grouped pull request per ecosystem: GitHub Actions, the pre-commit hooks and pip (`requirements*.txt`) and npm (`web/`). A release is proposed only when it is seven days old, so a broken or hijacked release is usually withdrawn before it gets here. `requirements.txt` holds the versions the published run used (spaCy). Its pull requests are never merged automatically: a bump to one of these pins needs a new run first, and is merged together with that run's results or closed. Rejected: Renovate, which needs an app, and updating by hand, which does not happen.
 
 ### CodeQL
 
