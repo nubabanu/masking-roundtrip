@@ -1,5 +1,11 @@
 # masking-roundtrip
 
+[![ci](https://github.com/zuhalsicim/masking-roundtrip/actions/workflows/ci.yml/badge.svg)](https://github.com/zuhalsicim/masking-roundtrip/actions/workflows/ci.yml)
+
+If you mask personal data before a text goes to an LLM, how much still leaks, and do the placeholders survive the answer? On 48 invented German and English business texts with 176 hand-labelled values, rules plus spaCy together still let 14 values through (8.0 %, 95 % interval 4.0 to 12.2 %), all of them names. Qwen2.5-1.5B-Instruct (llama.cpp, CPU) gives back 95.1 % of the placeholders unchanged, and 98.7 % when the prompt tells it to copy them. The figures are in [results/detection.json](results/detection.json) and [results/roundtrip.json](results/roundtrip.json).
+
+To reproduce: `python -m maskrt all` with Python 3.12 on a CPU, after putting the model files into `models/` (see [How to rerun](#how-to-rerun); the model step takes about 3 minutes).
+
 ## Kurzfassung
 
 Bevor ein Text an ein Sprachmodell geht, werden personenbezogene Daten durch nummerierte Platzhalter ersetzt (`[PERSON_1]`, `[IBAN_1]`); in der Antwort des Modells werden die echten Werte wieder eingesetzt. Dieses Repository misst beide Hälften an 48 erfundenen deutschen und englischen Geschäftstexten mit 176 von Hand markierten Werten.
