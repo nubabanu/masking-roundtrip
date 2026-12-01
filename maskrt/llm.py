@@ -13,6 +13,7 @@ import subprocess
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 from .ner import MODELS_DIR
 
@@ -76,7 +77,7 @@ class LlamaServer:
         if threads:
             cmd += ["-t", str(threads)]
         self.cmd = cmd
-        self.proc: subprocess.Popen | None = None
+        self.proc: subprocess.Popen[bytes] | None = None
 
     def __enter__(self) -> LlamaServer:
         self.proc = subprocess.Popen(self.cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -92,12 +93,12 @@ class LlamaServer:
                 raise SystemExit("llama-server stopped while loading the model")
         raise SystemExit("llama-server did not become ready within 180 s")
 
-    def __exit__(self, *exc) -> None:
+    def __exit__(self, *_exc: object) -> None:
         if self.proc:
             self.proc.terminate()
             self.proc.wait(timeout=30)
 
-    def chat(self, prompt: str, max_tokens: int) -> dict:
+    def chat(self, prompt: str, max_tokens: int) -> dict[str, Any]:
         """Greedy decoding (top_k 1, temperature 0). Returns the answer and llama.cpp's timings."""
         body = {
             "messages": [{"role": "user", "content": prompt}],

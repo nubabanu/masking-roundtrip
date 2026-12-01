@@ -2,6 +2,24 @@
 
 Each entry: what was chosen, why, and what was rejected.
 
+## Masking, coreference, and round-trip measurement
+
+### Union-safe span merging and line-break NER splitting
+
+When rules and spaCy NER detect overlapping spans (for instance a street address containing a city name), `maskrt/spans.py` merges overlapping intervals into their character union so no boundary character can leak between partial spans, assigning the label of the higher-priority detector (`rules` before `ner`) and breaking ties by length. Conversely, small NER models occasionally join two list items across a newline into one `PERSON` span; `split_at_newlines` (`maskrt/ner.py`) splits every NER span at `\n` before merging so two distinct people on adjacent lines never share one placeholder. Rejected: non-maximum suppression that drops overlapping spans, or trusting raw multi-line spaCy entity boundaries.
+
+### Unambiguous token-subset person linking and longest-mention restoration
+
+Within a document, `"Martin Koch"` followed by `"Herr Koch"` refers to the same person and must receive the same `[PERSON_1]` placeholder so the language model can follow who did what, whereas `"Anna"` after both `"Anna Lehmann"` and `"Anna Petersen"` is ambiguous. `_Numbering._link_person` (`maskrt/masking.py`) strips honorific titles (`Herr`, `Frau`, `Dr.`, `Mr.`, `Ms.`) and links a new `PERSON` span to an earlier placeholder if and only if *exactly one* earlier person has name tokens that are a subset or superset of the new tokens; on unmasking, the longest surface mention (`"Martin Koch"`) is restored. Both split errors (one labelled person assigned multiple placeholders) and merge errors (distinct people assigned the same placeholder) are measured in `maskrt/metrics.py`. Rejected: exact string matching alone, which splits every surname reference, or greedy last-mention linking, which silently merges family members or colleagues who share a name.
+
+### Grammar-tolerant unmasking without corrupting prose or invented tokens
+
+Small instruction models (`Qwen2.5-1.5B-Instruct` at `Q4_K_M`) frequently alter placeholders in summaries (`[Person 1]`, `(PERSON_1)`, `PERSON_1`, `[CUSTOMER ID_1]`, or German/English type translations like `[KUNDENNUMMER_1]`), and occasionally hallucinate unsent indices (`[PERSON_3]`). `find_placeholders` (`maskrt/masking.py`) maps German and English type aliases back to canonical types and requires either a bracket delimiter or an underscore so ordinary prose (`"Person 1 in the table"`) is never rewritten, while `unmask_robust` leaves any placeholder absent from the caller's per-document `mapping` untouched rather than deleting it silently. Rejected: blind case-insensitive regex replacement without delimiter guards, or stripping unrecognized brackets and hiding model hallucinations.
+
+### Non-space character leakage scoring and synthetic-only PII corpus
+
+A labelled PII span counts as *protected* (`span_protected` in `maskrt/metrics.py`) only when *every* non-whitespace character of the span falls inside a masked interval; masking `"Martin"` while leaving `"Koch"` unmasked counts as a leak (`recall = 1 - leak_rate`). All `data/` documents are synthetic German and English messages verified by tests (`tests/test_rules_and_data.py`) to use exclusively RFC 2606 reserved email domains (`.example`, `example.com/.org/.net`) and invalid ISO 13616 IBAN checksums, locked by `data/MANIFEST.sha256`. Rejected: token-overlap F1 that gives partial credit for half-leaked phone numbers or names, or testing on scraped real personal data.
+
 ## Checks and CI
 
 ### pre-commit runs the checks
@@ -16,9 +34,9 @@ One file, `.pre-commit-config.yaml`, lists every check with a pinned version. Th
 
 One fast tool for lint, import order and formatting. CI used to run only `ruff check`; the hook also runs `ruff format`, which reformatted eight files once. Only the layout changed: the syntax tree of every file is the same as before, except that one docstring in `maskrt/masking.py`, which opens with a quotation mark, now starts with a space. Rejected: flake8, isort and black, three tools for what ruff does alone.
 
-### No type checker yet
+### Strict static typing, dead-code detection, and module boundaries
 
-On 29 Nov 2026 `mypy --strict` reported 67 errors in 12 of 16 files. 63 of them are missing type annotations (`no-untyped-def`, `no-untyped-call`, `type-arg`); the other 4 need reading one by one. Adding the annotations touches most functions, so it is a change of its own, reviewed on its own, not a lint fix. Until then mypy is not a hook.
+`mypy --strict` (`2.4.1`) checks `maskrt/` and `tests/` (`maskrt/py.typed` marks the package as typed, alongside `tsc --noEmit` in `web/`). `vulture` (`2.16`) flags unused functions and variables, and `import-linter` (`2.17`) enforces a five-layer architecture (`__main__ -> pipeline | report -> survival | metrics | llm -> masking | ner | rules | dataset -> spans`) plus mutual independence of `maskrt.masking`, `maskrt.ner`, `maskrt.rules`, and `maskrt.dataset`. Rejected: leaving Python untyped while only the TypeScript viewer was type-checked, or letting regex rules, spaCy wrappers, and placeholder logic depend on one another.
 
 ### typos
 
@@ -38,7 +56,7 @@ Stops a commit that contains a key, a token or a password. Before a commit it re
 
 ### Coverage in the run summary
 
-The tests run under coverage.py (`coverage run -m pytest`, with branch coverage), and `coverage report --format=markdown` writes the table into the run summary, so every run shows what the tests reach. Coverage counts the package `maskrt/`; the steps that need the language model (`llm.py`, `pipeline.py`) cannot run in CI, and the smoke step runs the command line. The floor `fail_under = 50` in `pyproject.toml` fails the run when coverage drops: 53.4 % on 29 Nov 2026, rounded down to the multiple of 5 at least one point below, so that a small difference between Linux and Windows runs cannot fail it. Rejected: Codecov, a third-party app with a token; coverage comments on pull requests, which need a bot with write access; pytest-cov, a plugin for what one more command does.
+The tests run under coverage.py (`coverage run -m pytest`, with branch coverage), and `coverage report --format=markdown` writes the table into the run summary, so every run shows what the tests reach. Coverage counts the package `maskrt/`; the steps that need the language model (`llm.py`, `pipeline.py`) cannot run in CI, and the smoke step runs the command line. The floor `fail_under = 60` in `pyproject.toml` fails the run when coverage drops. Rejected: Codecov, a third-party app with a token; coverage comments on pull requests, which need a bot with write access; pytest-cov, a plugin for what one more command does.
 
 ### pip-audit
 

@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from .masking import find_placeholders, unmask_robust, unmask_strict
 
 
-def analyse_answer(answer: str, mapping: dict[str, str], leaked_values: list[str]) -> dict:
+def analyse_answer(answer: str, mapping: dict[str, str], leaked_values: list[str]) -> dict[str, Any]:
     """Classify every placeholder-like token in one answer.
 
     exact:        [PERSON_1] as sent
@@ -42,7 +44,7 @@ def analyse_answer(answer: str, mapping: dict[str, str], leaked_values: list[str
     }
 
 
-def summarise_survival(rows: list[dict]) -> dict:
+def summarise_survival(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Totals over all answers of one prompt variant."""
     occ = sum(r["exact"] + r["altered"] + r["invented"] for r in rows)
     n = len(rows)

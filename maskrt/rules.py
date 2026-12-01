@@ -10,11 +10,8 @@ import re
 
 from .spans import Detection
 
-# --- e-mail -------------------------------------------------------------------
-
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-zA-Z]{2,}\b")
 
-# --- IBAN ---------------------------------------------------------------------
 # Two letters, two check digits, then 11 to 30 letters or digits, optionally in groups of four.
 _IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b")
 
@@ -28,7 +25,6 @@ def iban_checksum_ok(value: str) -> bool:
     return int(digits) % 97 == 1
 
 
-# --- phone ----------------------------------------------------------------------
 # International (+49 ..., +44 ...), national with a leading 0, and the US form (614) 555-0142.
 _PHONE = re.compile(
     r"(?<![\w+])(?:"
@@ -44,7 +40,6 @@ def _digit_count(s: str) -> int:
     return sum(c.isdigit() for c in s)
 
 
-# --- dates of birth -------------------------------------------------------------
 _MONTHS = (
     "January|February|March|April|May|June|July|August|September|October|November|December|"
     "Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember|"
@@ -67,7 +62,6 @@ _BIRTH_CONTEXT = re.compile(
 )
 _BIRTH_WINDOW = 30
 
-# --- customer, employee, member and contract numbers -----------------------------
 _ID_KEYWORDS = (
     r"Kundennummer|Kunden-Nr\.?|Kd\.-Nr\.?|Personalnummer|Personal-Nr\.?|Mitgliedsnummer|Mitglieds-Nr\.?|"
     r"Vertragsnummer|Vertrags-Nr\.?|Versicherungsnummer|"
@@ -80,7 +74,6 @@ _ID = re.compile(
     re.IGNORECASE,
 )
 
-# --- postal addresses -------------------------------------------------------------
 _DE_SUFFIX = (
     r"straße|strasse|str\.|weg|allee|platz|gasse|ring|damm|ufer|steig|pfad|chaussee|markt|hof|berg|"
     r"garten|hain|feld|winkel|stieg|kamp|twiete"

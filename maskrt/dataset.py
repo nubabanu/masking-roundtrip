@@ -73,7 +73,7 @@ def _strip_labels(raw: str, doc_id: str) -> tuple[str, list[Span]]:
 
 def parse_annotated(source: str) -> list[Document]:
     docs: list[Document] = []
-    current: dict | None = None
+    current: dict[str, str] | None = None
     lines: list[str] = []
 
     def flush() -> None:

@@ -112,8 +112,6 @@ def mask(text: str, detections: list[Detection]) -> MaskResult:
     return MaskResult("".join(parts), mapping, replacements)
 
 
-# --- finding placeholders in a model's answer -----------------------------------------
-
 TYPE_ALIASES = {
     "PERSON": ["PERSON", "PERSONS", "NAME", "PER"],
     "EMAIL": ["EMAIL", "E-MAIL", "MAIL", "EMAIL ADDRESS"],
@@ -188,7 +186,7 @@ def find_placeholders(text: str) -> list[Found]:
 def unmask_strict(answer: str, mapping: dict[str, str]) -> str:
     """Put values back only where the placeholder came back exactly as it was sent."""
 
-    def repl(m: re.Match) -> str:
+    def repl(m: re.Match[str]) -> str:
         return mapping.get(m.group(), m.group())
 
     return STRICT.sub(repl, answer)

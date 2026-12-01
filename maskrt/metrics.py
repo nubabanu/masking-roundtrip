@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import random
 from collections import defaultdict
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from .dataset import Document, Span
 from .spans import Detection, merge
@@ -63,7 +65,12 @@ def _ratio(num: int, den: int) -> float | None:
     return None if den == 0 else num / den
 
 
-def bootstrap(scores: list[DocScore], stat, n: int = 2000, seed: int = 0) -> tuple[float, float]:
+def bootstrap(
+    scores: list[DocScore],
+    stat: Callable[[list[DocScore]], float | None],
+    n: int = 2000,
+    seed: int = 0,
+) -> tuple[float, float]:
     """Percentile 95 % interval of stat(sample) over documents drawn with replacement."""
     rng = random.Random(seed)
     values = []
@@ -86,12 +93,12 @@ def docs_with_leak_rate(scores: list[DocScore]) -> float | None:
     return _ratio(sum(s.leaked > 0 for s in scores), len(scores))
 
 
-def summarise(scores: list[DocScore], n_boot: int = 2000, seed: int = 0) -> dict:
+def summarise(scores: list[DocScore], n_boot: int = 2000, seed: int = 0) -> dict[str, Any]:
     """All numbers for one detector: leakage with intervals, recall and precision per type and language."""
     total_spans = sum(len(s.spans) for s in scores)
     leaked = sum(s.leaked for s in scores)
     docs_leaking = sum(s.leaked > 0 for s in scores)
-    out: dict = {
+    out: dict[str, Any] = {
         "documents": len(scores),
         "labelled_spans": total_spans,
         "leaked_spans": leaked,
@@ -102,8 +109,8 @@ def summarise(scores: list[DocScore], n_boot: int = 2000, seed: int = 0) -> dict
         "documents_with_leak_rate_ci95": bootstrap(scores, docs_with_leak_rate, n_boot, seed),
     }
 
-    recall: dict = defaultdict(lambda: [0, 0])  # key -> [protected, labelled]
-    precision: dict = defaultdict(lambda: [0, 0])  # key -> [correct, detected]
+    recall: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # key -> [protected, labelled]
+    precision: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # key -> [correct, detected]
     for s in scores:
         for span, ok in s.spans:
             for key in (span.type, f"{span.type}|{s.lang}", f"ALL|{s.lang}", "ALL"):
@@ -113,9 +120,11 @@ def summarise(scores: list[DocScore], n_boot: int = 2000, seed: int = 0) -> dict
             for key in (det.type, f"{det.type}|{s.lang}", f"ALL|{s.lang}", "ALL"):
                 precision[key][0] += ok
                 precision[key][1] += 1
-    out["recall"] = {k: {"protected": v[0], "labelled": v[1], "recall": _ratio(*v)} for k, v in sorted(recall.items())}
+    out["recall"] = {
+        k: {"protected": v[0], "labelled": v[1], "recall": _ratio(v[0], v[1])} for k, v in sorted(recall.items())
+    }
     out["precision"] = {
-        k: {"correct": v[0], "detected": v[1], "precision": _ratio(*v)} for k, v in sorted(precision.items())
+        k: {"correct": v[0], "detected": v[1], "precision": _ratio(v[0], v[1])} for k, v in sorted(precision.items())
     }
     out["leaks"] = [
         {"doc": s.doc_id, "type": span.type, "text": span.text} for s in scores for span, ok in s.spans if not ok
@@ -129,7 +138,7 @@ def summarise(scores: list[DocScore], n_boot: int = 2000, seed: int = 0) -> dict
     return out
 
 
-def consistency(doc: Document, replacements) -> dict:
+def consistency(doc: Document, replacements: Sequence[Any]) -> dict[str, Any]:
     """Do all mentions of one labelled person get one placeholder, and different people different ones?
 
     Looks only at labelled PERSON mentions that are fully inside one replacement.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 from .dataset import TYPES
@@ -12,7 +13,7 @@ def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{100 * x:.1f} %"
 
 
-def _ci(ci) -> str:
+def _ci(ci: Sequence[float]) -> str:
     return f"{100 * ci[0]:.1f} to {100 * ci[1]:.1f} %"
 
 

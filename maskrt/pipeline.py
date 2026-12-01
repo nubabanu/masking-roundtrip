@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import platform
 import statistics
 import time
+from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from . import dataset
 from .masking import mask
@@ -21,24 +24,23 @@ RESULTS = Path(__file__).resolve().parent.parent / "results"
 DETECTORS = ("rules", "ner_multi", "ner_lang", "combined")
 
 
-def _write(path: Path, payload: dict) -> None:
+def _write(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-def _read(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+def _read(path: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return data
 
 
-def environment() -> dict:
+def environment() -> dict[str, Any]:
     import importlib.metadata as md
 
     versions = {}
     for pkg in ("spacy",):
-        try:
+        with contextlib.suppress(md.PackageNotFoundError):
             versions[pkg] = md.version(pkg)
-        except md.PackageNotFoundError:
-            pass
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
@@ -48,7 +50,9 @@ def environment() -> dict:
     }
 
 
-def _timed(fn, text: str, lang: str, repeats: int) -> tuple[list[Detection], float]:
+def _timed(
+    fn: Callable[[str, str], list[Detection]], text: str, lang: str, repeats: int
+) -> tuple[list[Detection], float]:
     """Run fn repeats times; return its result and the median milliseconds."""
     times = []
     result: list[Detection] = []
@@ -59,7 +63,7 @@ def _timed(fn, text: str, lang: str, repeats: int) -> tuple[list[Detection], flo
     return result, statistics.median(times)
 
 
-def _speed(ms: list[float]) -> dict:
+def _speed(ms: list[float]) -> dict[str, float]:
     ordered = sorted(ms)
     return {
         "mean_ms": round(statistics.mean(ms), 3),
@@ -70,13 +74,13 @@ def _speed(ms: list[float]) -> dict:
 
 def run_detection(
     detectors: tuple[str, ...] = DETECTORS, out: Path = RESULTS, repeats: int = 5, n_boot: int = 2000
-) -> dict:
+) -> dict[str, Any]:
     bad = dataset.check_manifest()
     if bad:
         raise SystemExit(f"data files differ from data/MANIFEST.sha256: {bad}")
     docs = dataset.load_documents()
-    fns = {"rules": lambda text, lang: detect_rules(text)}
-    ner_info = None
+    fns: dict[str, Callable[[str, str], list[Detection]]] = {"rules": lambda text, _lang: detect_rules(text)}
+    ner_info: dict[str, Any] | None = None
     if set(detectors) - {"rules"}:
         from .ner import SPACY_MODELS, LangNer, MultiNer, model_meta
 
@@ -89,8 +93,8 @@ def run_detection(
         fns["combined"] = lambda text, lang: detect_rules(text) + multi(text, lang) + per_lang(text, lang)
         ner_info = {name: model_meta(name) for name in SPACY_MODELS.values()}
 
-    per_detector = {}
-    per_doc = {
+    per_detector: dict[str, Any] = {}
+    per_doc: dict[str, dict[str, Any]] = {
         d.id: {
             "id": d.id,
             "lang": d.lang,
@@ -149,7 +153,7 @@ def run_model(
     limit: int | None = None,
     max_new_tokens: int = 160,
     threads: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     from . import llm
 
     det = _read(out / "detection.json")
@@ -191,11 +195,11 @@ def run_model(
     return payload
 
 
-def run_analysis(out: Path = RESULTS, detector: str = "combined") -> dict:
+def run_analysis(out: Path = RESULTS, detector: str = "combined") -> dict[str, Any]:
     det = _read(out / "detection.json")
     ans = _read(out / "answers.json")
     docs = {d["id"]: d for d in det["documents"]}
-    rows_by_variant: dict[str, list[dict]] = {}
+    rows_by_variant: dict[str, list[dict[str, Any]]] = {}
     for a in ans["answers"]:
         d = docs[a["id"]]["detectors"][detector]
         row = analyse_answer(a["answer"], d["mapping"], d["leaked"])
@@ -211,11 +215,11 @@ def run_analysis(out: Path = RESULTS, detector: str = "combined") -> dict:
     return payload
 
 
-def run_export(out: Path = RESULTS, detector: str = "combined") -> dict:
+def run_export(out: Path = RESULTS, detector: str = "combined") -> dict[str, Any]:
     """One small file for the web page: every document with the four texts and the spans."""
     det = _read(out / "detection.json")
     rt = _read(out / "roundtrip.json") if (out / "roundtrip.json").exists() else {"answers": []}
-    by_id: dict[str, dict] = {}
+    by_id: dict[str, dict[str, Any]] = {}
     for r in rt["answers"]:
         by_id.setdefault(r["id"], {})[r["variant"]] = {
             "answer": r["answer"],
@@ -249,7 +253,7 @@ def run_export(out: Path = RESULTS, detector: str = "combined") -> dict:
     return payload
 
 
-def smoke(out: Path) -> dict:
+def smoke(out: Path) -> dict[str, Any]:
     """The CI check without any model: rules only, and a made-up model answer through unmasking."""
     payload = run_detection(detectors=("rules",), out=out, repeats=1, n_boot=200)
     doc = payload["documents"][0]["detectors"]["rules"]
@@ -258,4 +262,5 @@ def smoke(out: Path) -> dict:
     row = analyse_answer(fake, doc["mapping"], [])
     assert row["exact"] == 1 and row["altered"] == 1 and row["invented"] == 1, row
     assert row["left_after_robust"] == 1, row
-    return payload["detectors"]["rules"]
+    rules_res: dict[str, Any] = payload["detectors"]["rules"]
+    return rules_res

@@ -10,7 +10,19 @@ line-length = 120
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
+ignore = [
+    "PLC0415",
+    "PLR0912",
+    "PLR0913",
+    "PLR0914",
+    "PLR0915",
+    "PLR0917",
+    "PLR2004",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 16
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -42,4 +54,42 @@ source = ["maskrt"]
 # 53.4 % on 29 Nov 2026. The floor is the multiple of 5 at least one point below,
 # so that a small difference between Linux and Windows runs cannot fail it.
 # Raise it when tests are added; never lower it.
-fail_under = 50
+fail_under = 60
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["maskrt", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["spacy.*"]
+ignore_missing_imports = true
+
+[tool.vulture]
+paths = ["maskrt", "tests"]
+min_confidence = 80
+
+[tool.importlinter]
+root_packages = ["maskrt"]
+
+[[tool.importlinter.contracts]]
+name = "Layered PII detection, masking, round-trip survival, and reporting architecture"
+type = "layers"
+containers = ["maskrt"]
+layers = [
+    "__main__",
+    "pipeline | report",
+    "survival | metrics | llm",
+    "masking | ner | rules | dataset",
+    "spans",
+]
+
+[[tool.importlinter.contracts]]
+name = "Masking logic, NER wrapper, regex rules, and dataset parser stay mutually independent"
+type = "independence"
+modules = [
+    "maskrt.masking",
+    "maskrt.ner",
+    "maskrt.rules",
+    "maskrt.dataset",
+]

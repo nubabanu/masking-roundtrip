@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Any
 
 from .spans import Detection
 
@@ -30,7 +31,7 @@ def model_path(name: str) -> Path:
     return MODELS_DIR / "spacy" / f"{name}-{SPACY_MODEL_VERSION}"
 
 
-def _load(name: str):
+def _load(name: str) -> Any:
     import spacy
 
     nlp = spacy.load(model_path(name))
@@ -39,7 +40,7 @@ def _load(name: str):
     return nlp
 
 
-def model_meta(name: str) -> dict:
+def model_meta(name: str) -> dict[str, Any]:
     nlp = _load(name)
     return {k: nlp.meta.get(k) for k in ("name", "lang", "version", "license", "spacy_version")}
 
@@ -64,7 +65,7 @@ def split_at_newlines(start: int, end: int, text: str) -> list[tuple[int, int]]:
     return parts
 
 
-def _entities(nlp, text: str, source: str) -> list[Detection]:
+def _entities(nlp: Any, text: str, source: str) -> list[Detection]:
     found = []
     for ent in nlp(text).ents:
         type_ = LABEL_MAP.get(ent.label_)
