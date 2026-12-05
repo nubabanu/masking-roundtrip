@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Detector (a): rules and regular expressions for structured personal data.
 
 Each rule returns Detection objects with character offsets. The rules know nothing

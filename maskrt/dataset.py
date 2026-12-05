@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The test set: parse the annotated source, build the JSON file, check the manifest."""
 
 from __future__ import annotations

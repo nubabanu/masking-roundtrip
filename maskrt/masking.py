@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Masking with numbered placeholders, and unmasking of a model's answer.
 
 mask() replaces every detected span with a placeholder such as [PERSON_1]. Within one

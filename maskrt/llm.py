@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The round trip: masked text to a small open instruction model on CPU, and its answers back.
 
 The model runs in llama.cpp's own server (llama-server), started and stopped from here.

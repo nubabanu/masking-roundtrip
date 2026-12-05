@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import type { Segment, ViewerDocument } from "./types";
 
 interface Mark {

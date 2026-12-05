@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 // The shape of results/viewer.json, written by `python -m maskrt export`.
 
 export interface LabelledSpan {

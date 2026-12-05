@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Markdown tables for the README, printed from the result files (nothing is typed in by hand)."""
 
 from __future__ import annotations

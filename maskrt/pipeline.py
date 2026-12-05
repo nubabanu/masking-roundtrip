@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The steps of the experiment. Each step reads and writes JSON in results/."""
 
 from __future__ import annotations

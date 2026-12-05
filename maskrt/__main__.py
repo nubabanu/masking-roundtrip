@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Command line: python -m maskrt <step>."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Detected spans and how overlapping detections are merged."""
 
 from __future__ import annotations

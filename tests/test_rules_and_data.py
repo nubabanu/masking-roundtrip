@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 from maskrt import dataset, pipeline, report
 from maskrt.ner import split_at_newlines
 from maskrt.rules import detect_rules, iban_checksum_ok

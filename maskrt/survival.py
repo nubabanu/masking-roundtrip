@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """How placeholders come back from the model, and whether unmasking puts the right values back."""
 
 from __future__ import annotations

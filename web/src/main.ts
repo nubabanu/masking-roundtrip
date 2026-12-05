@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Zuhal Karadavut
+
 import "./style.css";
 import data from "../../results/viewer.json";
 import { answer, masked, original, restored } from "./segments";

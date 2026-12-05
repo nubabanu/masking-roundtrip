@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 from maskrt.survival import analyse_answer, summarise_survival
 
 MAPPING = {"[PERSON_1]": "Jana Weber", "[PERSON_2]": "Tom Kahl", "[EMAIL_1]": "jana@example.org"}

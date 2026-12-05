@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Detector (b): open NER models on CPU (spaCy), for names and places.
 
 Two variants:
