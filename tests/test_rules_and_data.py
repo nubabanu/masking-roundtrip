@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Zuhal Karadavut
 
 from maskrt import dataset, pipeline, report
+from maskrt.masking import mask
 from maskrt.ner import split_at_newlines
 from maskrt.rules import detect_rules, iban_checksum_ok
 
@@ -25,6 +26,52 @@ def test_structured_formats() -> None:
         ("DATE_OF_BIRTH", "17.06.1989"),
         ("ADDRESS", "Quittenweg 7, 34121 Kassel"),
     ]
+
+
+def test_a_title_introduces_the_name_and_not_the_ordinary_word() -> None:
+    text = (
+        "Herr Bauer fragt, ob der Bauer vom Gut liefert. "
+        "Frau Sommer plant die Messe im Sommer. "
+        "Dear Ms Achterberg, Herr Petrović schreibt."
+    )
+    people = [value for kind, value in found(text) if kind == "PERSON"]
+    assert people == ["Bauer", "Sommer", "Achterberg", "Petrović"]
+
+
+def test_consecutive_titles_are_consumed_before_the_name() -> None:
+    assert found("Herr Dr. Müller kommt.") == [("PERSON", "Müller")]
+    assert found("Dr. Müller kommt.") == [("PERSON", "Müller")]
+    assert found("Frau Prof. Dr. Anna Schmidt kommt.") == [("PERSON", "Anna Schmidt")]
+
+
+def test_title_names_do_not_cross_line_breaks() -> None:
+    assert found("Herr Müller\nAnna Schmidt") == [("PERSON", "Müller")]
+    text = "Herr Müller\nFrau Anna Schmidt"
+    assert found(text) == [("PERSON", "Müller"), ("PERSON", "Anna Schmidt")]
+    masked = mask(text, detect_rules(text))
+    assert masked.masked == "Herr [PERSON_1]\nFrau [PERSON_2]"
+    assert masked.mapping == {"[PERSON_1]": "Müller", "[PERSON_2]": "Anna Schmidt"}
+
+
+def test_title_names_in_the_corpus_lie_inside_labelled_people() -> None:
+    published_leaks_now_covered = {
+        ("de-04", "Sommer"),
+        ("de-09", "Nguyen"),
+        ("de-17", "Bauer"),
+        ("de-18", "Petrović"),
+        ("en-20", "Achterberg"),
+    }
+    covered: set[tuple[str, str]] = set()
+    for doc in dataset.load_documents():
+        people = [span for span in doc.spans if span.type == "PERSON"]
+        detections = [det for det in detect_rules(doc.text) if det.type == "PERSON"]
+        for det in detections:
+            owners = [span for span in people if span.start <= det.start and det.end <= span.end]
+            assert owners, (doc.id, doc.text[det.start : det.end])
+        for span in people:
+            if any(det.start <= span.start and span.end <= det.end for det in detections):
+                covered.add((doc.id, span.text))
+    assert published_leaks_now_covered <= covered
 
 
 def test_english_formats() -> None:
