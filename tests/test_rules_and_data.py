@@ -27,6 +27,37 @@ def test_structured_formats() -> None:
     ]
 
 
+def test_a_title_introduces_the_name_and_not_the_ordinary_word() -> None:
+    text = (
+        "Herr Bauer fragt, ob der Bauer vom Gut liefert. "
+        "Frau Sommer plant die Messe im Sommer. "
+        "Dear Ms Achterberg, Herr Petrović schreibt."
+    )
+    people = [value for kind, value in found(text) if kind == "PERSON"]
+    assert people == ["Bauer", "Sommer", "Achterberg", "Petrović"]
+
+
+def test_title_names_in_the_corpus_lie_inside_labelled_people() -> None:
+    published_leaks_now_covered = {
+        ("de-04", "Sommer"),
+        ("de-09", "Nguyen"),
+        ("de-17", "Bauer"),
+        ("de-18", "Petrović"),
+        ("en-20", "Achterberg"),
+    }
+    covered: set[tuple[str, str]] = set()
+    for doc in dataset.load_documents():
+        people = [span for span in doc.spans if span.type == "PERSON"]
+        detections = [det for det in detect_rules(doc.text) if det.type == "PERSON"]
+        for det in detections:
+            owners = [span for span in people if span.start <= det.start and det.end <= span.end]
+            assert owners, (doc.id, doc.text[det.start : det.end])
+        for span in people:
+            if any(det.start <= span.start and span.end <= det.end for det in detections):
+                covered.add((doc.id, span.text))
+    assert published_leaks_now_covered <= covered
+
+
 def test_english_formats() -> None:
     text = "Ship to 1847 Maple Ridge Drive, Columbus, OH 43215, call (614) 555-0142, DOB 1999-04-12."
     assert found(text) == [
