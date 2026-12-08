@@ -198,6 +198,6 @@ Not tested: the spaCy models and the language model themselves (they are measure
 
 ## Licence
 
-Code and test set: MIT, see [`LICENSE`](LICENSE). Models used, as stated in their own metadata: spaCy `xx_ent_wiki_sm`, `de_core_news_sm`, `en_core_web_sm` 3.8.0, MIT (`meta.json`; their training data have their own licences, listed there); Qwen2.5-1.5B-Instruct, Apache-2.0. The models are not part of this repository.
+Code and test set: Apache-2.0, see [`LICENSE`](LICENSE). Models used, as stated in their own metadata: spaCy `xx_ent_wiki_sm`, `de_core_news_sm`, `en_core_web_sm` 3.8.0, MIT (`meta.json`; their training data have their own licences, listed there); Qwen2.5-1.5B-Instruct, Apache-2.0. The models are not part of this repository.
 
 **Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
