@@ -14,21 +14,21 @@
    "name": "ent_wiki_sm",
    "lang": "xx",
    "version": "3.8.0",
-   "license": "MIT",
+   "license": "Apache-2.0",
    "spacy_version": ">=3.8.0,<3.9.0"
   },
   "de_core_news_sm": {
    "name": "core_news_sm",
    "lang": "de",
    "version": "3.8.0",
-   "license": "MIT",
+   "license": "Apache-2.0",
    "spacy_version": ">=3.8.0,<3.9.0"
   },
   "en_core_web_sm": {
    "name": "core_web_sm",
    "lang": "en",
    "version": "3.8.0",
-   "license": "MIT",
+   "license": "Apache-2.0",
    "spacy_version": ">=3.8.0,<3.9.0"
   }
  },
