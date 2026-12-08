@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Zuhal Karadavut
 
 from maskrt import dataset, pipeline, report
+from maskrt.masking import mask
 from maskrt.ner import split_at_newlines
 from maskrt.rules import detect_rules, iban_checksum_ok
 
@@ -35,6 +36,21 @@ def test_a_title_introduces_the_name_and_not_the_ordinary_word() -> None:
     )
     people = [value for kind, value in found(text) if kind == "PERSON"]
     assert people == ["Bauer", "Sommer", "Achterberg", "Petrović"]
+
+
+def test_consecutive_titles_are_consumed_before_the_name() -> None:
+    assert found("Herr Dr. Müller kommt.") == [("PERSON", "Müller")]
+    assert found("Dr. Müller kommt.") == [("PERSON", "Müller")]
+    assert found("Frau Prof. Dr. Anna Schmidt kommt.") == [("PERSON", "Anna Schmidt")]
+
+
+def test_title_names_do_not_cross_line_breaks() -> None:
+    assert found("Herr Müller\nAnna Schmidt") == [("PERSON", "Müller")]
+    text = "Herr Müller\nFrau Anna Schmidt"
+    assert found(text) == [("PERSON", "Müller"), ("PERSON", "Anna Schmidt")]
+    masked = mask(text, detect_rules(text))
+    assert masked.masked == "Herr [PERSON_1]\nFrau [PERSON_2]"
+    assert masked.mapping == {"[PERSON_1]": "Müller", "[PERSON_2]": "Anna Schmidt"}
 
 
 def test_title_names_in_the_corpus_lie_inside_labelled_people() -> None:

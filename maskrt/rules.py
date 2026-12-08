@@ -101,11 +101,9 @@ _ADDRESS = re.compile(rf"\b(?:{_DE_STREET}(?:{_DE_CITY})?|{_EN_STREET}(?:{_EN_CI
 
 # A title is not the personal data. The capitalized name after it is.
 # Longer titles come first so "Mrs" is not read as "Mr" and "Herrn" is not read as "Herr".
+_TITLE = r"(?:Herrn|Herr|Frau|Mrs\.?|Miss|Ms\.?|Mr\.?|Dr\.|Prof\.)"
 _NAME_WORD = r"[A-ZÄÖÜÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÃÕÑ][\w'\-]*"
-_TITLE_NAME = re.compile(
-    r"\b(?:Herrn|Herr|Frau|Mrs|Miss|Ms|Mr|Dr\.|Prof\.)\.?\s+"
-    rf"({_NAME_WORD}(?:\s+{_NAME_WORD}){{0,2}})"
-)
+_TITLE_NAME = re.compile(rf"\b(?:{_TITLE}[ \t]+)+({_NAME_WORD}(?:[ \t]+{_NAME_WORD}){{0,2}})")
 
 
 def detect_rules(text: str, require_iban_checksum: bool = False) -> list[Detection]:
