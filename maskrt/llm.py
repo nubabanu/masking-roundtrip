@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Zuhal Karadavut
 
 """The round trip: masked text to a small open instruction model on CPU, and its answers back.

@@ -3,7 +3,7 @@ name = "masking-roundtrip"
 version = "0.1.0"
 description = "Mask personal data before a language model sees it, put it back afterwards, and measure both."
 requires-python = ">=3.12"
-license = "MIT"
+license = "Apache-2.0"
 
 [tool.ruff]
 line-length = 120
